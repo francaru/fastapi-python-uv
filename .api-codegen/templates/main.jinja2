@@ -1,0 +1,65 @@
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+from typing import Type
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+
+from app.exceptions import *
+from app.exceptions.base import CustomHTTPException
+from app.api.routers import {{ routers | join(", ") }}
+
+app = FastAPI(
+    {% if info %}
+    {% for key,value in info.items() %}
+    {% set info_value= value.__repr__() %}
+    {{ key }} = {{info_value}},
+    {% endfor %}
+    {% endif %}
+    )
+
+start_time = datetime.now()
+
+{% for router in routers -%}
+app.include_router({{router}}.router)
+{% endfor -%}
+
+@app.get("/health")
+async def health_check():
+    return {"status": "ready", "uptime": str(datetime.now() - start_time)}
+
+
+def create_exception_handler(exception_type: Type[CustomHTTPException]):
+    async def handler(request: Request, exc: exception_type):
+        return exc.to_json_response()
+
+    return handler
+
+
+# Register custom error handlers.
+for exc_type in ALL_EXCEPTION_TYPES:
+    app.exception_handler(exc_type)(create_exception_handler(exc_type))
+
+
+@app.exception_handler(RequestValidationError)
+async def unprocessable_entity_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+    validation_errors = [
+        {
+            "location": [str(v) for v in err["loc"]],
+            "error_code": err["type"],
+            "description": err["msg"],
+        }
+        for err in exc.errors() or []
+    ]
+
+    new_ex = HttpBadRequestException(errors=validation_errors)
+    return new_ex.to_json_response()
+
+@app.exception_handler(Exception)
+async def uncaught_exception_handler(request: Request, exc: Exception):
+    new_ex = HttpInternalServerErrorException(error_reference=uuid.uuid4()).with_traceback(exc.__traceback__)
+    return new_ex.to_json_response()

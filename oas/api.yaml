@@ -1,0 +1,644 @@
+openapi: 3.1.0
+info:
+  title: FastAPI Python UV
+  version: 1.0.0
+  description: Inventory & reservation service using PostgreSQL.
+
+servers:
+  - url: http://localhost:8000
+
+tags:
+  - name: Products
+    description: Management of products.
+  - name: Reservations
+    description: Management of reservations.
+
+paths:
+
+  /products:
+    get:
+      summary: List products
+      description: Get a list of products.
+      operationId: listProducts
+      tags:
+        - Products
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        "200":
+          description: Successfully retrieved list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductList'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      summary: Create product
+      description: Create a new product.
+      operationId: createProduct
+      tags:
+        - Products
+      requestBody:
+        required: true
+        description: Product details.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreate'
+      responses:
+        "201":
+          description: Successfully created product.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+
+  /products/{product_sku}:
+    parameters:
+      - name: product_sku
+        description: The unique SKU of the product.
+        in: path
+        required: true
+        schema:
+          type: string
+
+    get:
+      summary: Fetch product
+      description: Fetch a product by SKU.
+      operationId: fetchProduct
+      tags:
+        - Products
+      responses:
+        "200":
+          description: Product details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetail'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+
+  /products/{product_sku}/barcodes:
+    parameters:
+      - name: product_sku
+        description: The unique SKU of the product.
+        in: path
+        required: true
+        schema:
+          type: string
+
+    post:
+      summary: Create barcode
+      description: Create a barcode for a product.
+      operationId: createBarcode
+      tags:
+        - Products
+      requestBody:
+        required: true
+        description: Barcode details.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Barcode'
+      responses:
+        "201":
+          description: Successfully created barcode.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetail'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+
+  /products/{product_sku}/stock-adjustments:
+    parameters:
+      - name: product_sku
+        description: The unique SKU of the product.
+        in: path
+        required: true
+        schema:
+          type: string
+
+    get:
+      summary: List stock adjustments
+      description: Get a list of stock adjustments.
+      operationId: listStockAdjustments
+      tags:
+        - Products
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        "200":
+          description: Successfully retrieved list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAdjustmentList'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      summary: Create stock adjustment
+      description: Create a stock adjustment for a product.
+      operationId: createStockAdjustment
+      tags:
+        - Products
+      requestBody:
+        required: true
+        description: Stock adjustment details.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockAdjustmentCreate'
+      responses:
+        "201":
+          description: Successfully created stock adjustment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAdjustment'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+
+  /reservations:
+    get:
+      summary: List reservations
+      description: Get a list of reservations.
+      operationId: listReservations
+      tags:
+        - Reservations
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        "200":
+          description: Successfully retrieved list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationList'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      summary: Create reservation
+      description: Create a new reservation.
+      operationId: createReservation
+      tags:
+        - Reservations
+      requestBody:
+        description: Reservation details.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationCreate'
+      responses:
+        "201":
+          description: Successfully created reservation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+
+  /reservations/{reservation_id}:
+    parameters:
+      - name: reservation_id
+        description: The unique ID of the reservation.
+        in: path
+        required: true
+        schema:
+          type: string
+
+    get:
+      summary: Fetch reservation
+      description: Fetch a reservation by ID.
+      operationId: fetchReservation
+      tags:
+        - Reservations
+      responses:
+        "200":
+          description: Reservation details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+
+  /reservations/{reservation_id}/confirm:
+    parameters:
+      - name: reservation_id
+        description: The unique ID of the reservation.
+        in: path
+        required: true
+        schema:
+          type: string
+
+    post:
+      summary: Confirm reservation
+      description: Confirm a reservation by ID.
+      operationId: confirmReservation
+      tags:
+        - Reservations
+      responses:
+        "200":
+          description: Successfully confirmed reservation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+
+  /reservations/{reservation_id}/release:
+    parameters:
+      - name: reservation_id
+        description: The unique ID of the reservation.
+        in: path
+        required: true
+        schema:
+          type: string
+
+    post:
+      summary: Release reservation
+      description: Release a reservation by ID.
+      operationId: releaseReservation
+      tags:
+        - Reservations
+      responses:
+        "200":
+          description: Successfully released reservation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "500":
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+
+  parameters:
+    Page:
+      name: page
+      description: The page number to retrieve.
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+
+    Size:
+      name: size
+      description: The number of items to retrieve in a page.
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 10
+        default: 10
+
+  responses:
+
+    BadRequest:
+      description: Malformed payload or missing data.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BadRequest'
+
+    NotFound:
+      description: Resource not available.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/NotFound'
+
+    Conflict:
+      description: Unable to process request.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Conflict'
+
+    InternalServerError:
+      description: Unhandled error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/InternalServerError'
+
+  schemas:
+
+    BadRequest:
+      title: Bad Request
+      type: object
+      required:
+        - message
+        - errors
+      properties:
+        message:
+          type: string
+          description: A message describing the issue.
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              location:
+                type: array
+                items:
+                  type: string
+                description: Field where the error occurred.
+              error_code:
+                type: string
+                description: An error code for machine parsing.
+              description:
+                type: string
+                description: A human-readable description.
+
+
+    NotFound:
+      title: Not Found
+      type: object
+      required:
+        - message
+        - error_code
+      properties:
+        message:
+          type: string
+        error_code:
+          type: string
+
+    Conflict:
+      title: Conflict
+      type: object
+      required:
+        - message
+        - error_code
+      properties:
+        message:
+          type: string
+        error_code:
+          type: string
+
+    InternalServerError:
+      title: Internal Server Error
+      type: object
+      required:
+        - message
+        - error_code
+      properties:
+        message:
+          type: string
+        error_code:
+          type: string
+
+    Pagination:
+      title: Pagination
+      type: object
+      required:
+        - page
+        - size
+        - total
+      properties:
+        page:
+          type: integer
+        size:
+          type: integer
+        total:
+          type: integer
+
+    ReservationStatus:
+      title: Reservation Type
+      type: string
+      enum:
+        - active
+        - confirmed
+        - released
+
+    ProductCreate:
+      title: Product
+      type: object
+      required:
+        - external_ref
+        - sku
+        - name
+      properties:
+        external_ref:
+          type: string
+        sku:
+          type: string
+        name:
+          type: string
+
+    Product:
+      title: Product
+      type: object
+      required:
+        - sku
+        - external_ref
+        - name
+        - on_hand_stock
+        - created_at
+      properties:
+        sku:
+          type: string
+        external_ref:
+          type: string
+        name:
+          type: string
+        on_hand_stock:
+          type: integer
+          minimum: 0
+        created_at:
+          type: string
+          format: date-time
+
+    ProductList:
+      title: Product List
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    ProductDetail:
+      title: Product Detail
+      allOf:
+        - $ref: '#/components/schemas/Product'
+        - type: object
+          properties:
+            barcodes:
+              type: array
+              items:
+                $ref: '#/components/schemas/Barcode'
+
+    Barcode:
+      title: Barcode
+      type: object
+      required:
+        - code
+        - type
+      properties:
+        code:
+          type: string
+        type:
+          type: string
+        notes:
+          type: string
+          nullable: true
+
+    StockAdjustmentCreate:
+      title: Stock Adjustment
+      type: object
+      required:
+        - delta
+        - reason
+      properties:
+        delta:
+          type: integer
+        reason:
+          type: string
+
+    StockAdjustment:
+      title: Stock Adjustment
+      type: object
+      required:
+        - id
+        - product_sku
+        - delta
+        - reason
+        - created_at
+      properties:
+        id:
+          type: string
+        product_sku:
+          type: string
+        delta:
+          type: integer
+        reason:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    StockAdjustmentList:
+      title: Stock Adjustment List
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockAdjustment'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    ReservationCreate:
+      title: Reservation
+      type: object
+      required:
+        - product_sku
+        - quantity
+        - ttl_seconds
+      properties:
+        product_sku:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+        ttl_seconds:
+          type: integer
+
+    Reservation:
+      title: Reservation
+      type: object
+      required:
+        - id
+        - product_sku
+        - quantity
+        - status
+        - created_at
+        - expires_at
+      properties:
+        id:
+          type: string
+        product_sku:
+          type: string
+        quantity:
+          type: integer
+        status:
+          $ref: '#/components/schemas/ReservationStatus'
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+
+    ReservationList:
+      title: Reservation List
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reservation'
+        pagination:
+          $ref: '#/components/schemas/Pagination'

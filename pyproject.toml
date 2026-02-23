@@ -1,0 +1,48 @@
+[project]
+name = "fastapi-python-uv"
+version = "0.1.0"
+description = "FastAPI Python UV"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "alembic==1.18.4",
+    "asyncpg>=0.31.0",
+    "click==8.1.7",
+    "fastapi==0.129.0",
+    "fastapi-code-generator",
+    "psycopg2==2.9.11",
+    "sqlalchemy==2.0.46",
+    "typer==0.12.5",
+    "uvicorn[standard]==0.40.0",
+]
+
+[dependency-groups]
+dev = [
+    "black==26.1.0",
+    "flake8==7.3.0",
+    "httpx==0.28.1",
+    "isort==6.1.0",
+    "pre-commit==4.5.1",
+    "pytest==9.0.2",
+]
+
+[tool.black]
+line-length = 100
+target-version = ["py313"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
+
+[tool.flake8]
+max-line-length = 100
+# Black formatting conflicts with Flake8 defaults. This keeps them aligned.
+extend-ignore = ["F405", "E203", "W503"]
+per-file-ignores = """
+    __init__.py: F401, F403
+    src/**/entities/*.py: F821
+    src/**/entities/__init__.py: F401
+"""
+
+[tool.uv.sources]
+fastapi-code-generator = { git = "https://github.com/koxudaxi/fastapi-code-generator.git", rev = "master" }

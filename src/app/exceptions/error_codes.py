@@ -1,0 +1,19 @@
+import enum
+
+
+class NotFoundErrorCodes(enum.Enum):
+    """An enum of codes for not found errors."""
+
+    INVALID_ID_FORMAT = "INVALID_ID_FORMAT"
+    PRODUCT_NOT_FOUND = "PRODUCT_NOT_FOUND"
+    RESERVATION_NOT_FOUND = "RESERVATION_NOT_FOUND"
+    STOCK_ADJUSTMENT_NOT_FOUND = "STOCK_ADJUSTMENT_NOT_FOUND"
+
+
+class ConflictErrorCodes(enum.Enum):
+    """An enum of codes for conflict errors."""
+
+    RESOURCE_ALREADY_EXISTS = "RESOURCE_ALREADY_EXISTS"
+    INSUFFICIENT_STOCK = "INSUFFICIENT_STOCK"
+    RESERVATION_EXPIRED = "RESERVATION_EXPIRED"
+    RESERVATION_NOT_ACTIVE = "RESERVATION_NOT_ACTIVE"

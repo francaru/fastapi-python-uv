@@ -1,0 +1,8 @@
+{{imports}}
+
+from app.api.routers_impl import *
+from app.db.connect import async_session
+
+async def get_db_session() -> AsyncSession:
+    async with async_session() as session:
+        yield session
